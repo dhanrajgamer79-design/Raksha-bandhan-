@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy Raksha Bandhan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #fff0f5;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      color: #333;
+    }
+    h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+      animation: fadeIn 1.5s ease;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+    }
+    video {
+      width: 100%;
+      height: auto;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .input-box, .output-box {
+      margin-top: 20px;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 80%;
+      max-width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 10px;
+      background: #ff4081;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .share-link {
+      margin-top: 15px;
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .message {
+      margin-top: 30px;
+      font-size: 22px;
+      font-weight: bold;
+      animation: popIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💝 Happy Raksha Bandhan 💝</h1>
+
+    <!-- Embedded base64 video -->
+    <video controls autoplay loop muted>
+      <source src="data:video/mp4;base64,{{BASE64_VIDEO_DATA}}" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+
+    <div class="input-box" id="input-box">
+      <p>Apna naam likhiye aur link banaiye:</p>
+      <input type="text" id="senderName" placeholder="Aapka naam" />
+      <br />
+      <button onclick="generateLink()">🎁 Link Banao</button>
+    </div>
+
+    <div class="share-link" id="linkBox"></div>
+
+    <div class="message" id="receiverView" style="display: none;"></div>
+  </div>
+
+  <script>
+    function generateLink() {
+      const name = document.getElementById("senderName").value.trim();
+      if (!name) {
+        alert("Apna naam likhna zaroori hai!");
+        return;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      const url = `${baseUrl}?from=${encodeURIComponent(name)}`;
+      document.getElementById("linkBox").innerHTML =
+        `<strong>Share Link:</strong><br><a href="${url}" target="_blank">${url}</a>`;
+    }
+
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get("from");
+      if (from) {
+        document.getElementById("input-box").style.display = "none";
+        document.getElementById("linkBox").style.display = "none";
+        document.getElementById("receiverView").style.display = "block";
+        document.getElementById("receiverView").innerHTML = `🌸 Happy Raksha Bandhan!<br>Yeh sandesh aaya hai <strong>${decodeURIComponent(from)}</strong> ke taraf se 💌`;
+      }
+    };
+  </script>
+</body>
+</html>
