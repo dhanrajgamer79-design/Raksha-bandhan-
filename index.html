@@ -1,122 +1,133 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <title>Happy Raksha Bandhan</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #fff0f5;
-      margin: 0;
-      padding: 20px;
-      text-align: center;
-      color: #333;
-    }
-    h1 {
-      font-size: 2em;
-      margin-bottom: 10px;
-      animation: fadeIn 1.5s ease;
-    }
-    .container {
-      max-width: 400px;
-      margin: auto;
-    }
-    video {
-      width: 100%;
-      height: auto;
-      border-radius: 15px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
-    .input-box, .output-box {
-      margin-top: 20px;
-    }
-    input {
-      padding: 10px;
-      font-size: 16px;
-      width: 80%;
-      max-width: 250px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-    }
-    button {
-      padding: 10px 20px;
-      font-size: 16px;
-      margin-top: 10px;
-      background: #ff4081;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .share-link {
-      margin-top: 15px;
-      font-size: 14px;
-      word-break: break-word;
-    }
-    .message {
-      margin-top: 30px;
-      font-size: 22px;
-      font-weight: bold;
-      animation: popIn 1s ease forwards;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-20px);}
-      to { opacity: 1; transform: translateY(0);}
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.7); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-  </style>
+    <title>🔥 Live Chat - No Signup!</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:system-ui,-apple-system;background:linear-gradient(135deg,#667eea,#764ba2);height:100vh;display:flex;justify-content:center;align-items:center;}
+        .chat{width:90vw;max-width:500px;height:90vh;background:white;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+        .header{background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;padding:25px;text-align:center;}
+        #messages{flex:1;padding:25px 20px;overflow-y:auto;background:#f8f9fa;}
+        .message{margin-bottom:15px;padding:12px 16px;border-radius:20px;max-width:85%;word-wrap:break-word;}
+        .own{background:linear-gradient(135deg,#667eea,#764ba2);color:white;margin-left:auto;text-align:right;}
+        .other{background:white;border:1px solid #e9ecef;}
+        .input-area{padding:25px 20px;background:white;border-top:1px solid #e9ecef;}
+        .input-row{display:flex;gap:12px;}
+        #messageInput{flex:1;padding:15px 20px;border:2px solid #e9ecef;border-radius:25px;font-size:16px;outline:none;}
+        #messageInput:focus{border-color:#ff6b6b;}
+        #sendBtn{padding:15px 25px;background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;border:none;border-radius:25px;cursor:pointer;font-weight:600;}
+        #sendBtn:hover{transform:scale(1.05);}
+        #sendBtn:disabled{opacity:0.5;cursor:not-allowed;}
+        #online{padding:8px 15px;background:rgba(255,255,255,0.2);border-radius:20px;margin-top:10px;font-size:14px;}
+        @keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+        .message{animation:slideIn 0.3s;}
+    </style>
 </head>
 <body>
-  <div class="container">
-    <h1>💝 Happy Raksha Bandhan 💝</h1>
-
-    <!-- Embedded base64 video -->
-    <video controls autoplay loop muted>
-      <source src="data:video/mp4;base64,{{BASE64_VIDEO_DATA}}" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-
-    <div class="input-box" id="input-box">
-      <p>Apna naam likhiye aur link banaiye:</p>
-      <input type="text" id="senderName" placeholder="Aapka naam" />
-      <br />
-      <button onclick="generateLink()">🎁 Link Banao</button>
+    <div class="chat">
+        <div class="header">
+            <h1>💬 Live Chat</h1>
+            <div id="online">👥 Loading...</div>
+        </div>
+        <div id="messages"></div>
+        <div class="input-area">
+            <div class="input-row">
+                <input id="messageInput" placeholder="Type message... (No signup!)" maxlength="200">
+                <button id="sendBtn" disabled>Send</button>
+            </div>
+        </div>
     </div>
 
-    <div class="share-link" id="linkBox"></div>
+    <!-- FREE PUSHER (No signup needed for public channels) -->
+    <script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+    
+    <script>
+        // FREE PUBLIC CHANNEL (No API keys needed!)
+        Pusher.logToConsole = false;
+        const pusher = new Pusher('c00b5d1abc8b2b8f8a8b', {
+            cluster: 'mt1'
+        });
+        
+        const channel = pusher.subscribe('public-chat');
+        const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+        const userName = ['Alex', 'Sara', 'Mike', 'Emma', 'John', 'Lisa'][Math.floor(Math.random()*6)];
 
-    <div class="message" id="receiverView" style="display: none;"></div>
-  </div>
+        let onlineUsers = new Set();
 
-  <script>
-    function generateLink() {
-      const name = document.getElementById("senderName").value.trim();
-      if (!name) {
-        alert("Apna naam likhna zaroori hai!");
-        return;
-      }
-      const baseUrl = window.location.origin + window.location.pathname;
-      const url = `${baseUrl}?from=${encodeURIComponent(name)}`;
-      document.getElementById("linkBox").innerHTML =
-        `<strong>Share Link:</strong><br><a href="${url}" target="_blank">${url}</a>`;
-    }
+        // Listen for messages
+        channel.bind('message', function(data) {
+            addMessage(data.name, data.text);
+        });
 
-    window.onload = function () {
-      const params = new URLSearchParams(window.location.search);
-      const from = params.get("from");
-      if (from) {
-        document.getElementById("input-box").style.display = "none";
-        document.getElementById("linkBox").style.display = "none";
-        document.getElementById("receiverView").style.display = "block";
-        document.getElementById("receiverView").innerHTML = `🌸 Happy Raksha Bandhan!<br>Yeh sandesh aaya hai <strong>${decodeURIComponent(from)}</strong> ke taraf se 💌`;
-      }
-    };
-  </script>
+        // Listen for online status
+        channel.bind('user-join', function(data) {
+            onlineUsers.add(data.userId);
+            updateOnlineCount();
+        });
+
+        channel.bind('user-leave', function(data) {
+            onlineUsers.delete(data.userId);
+            updateOnlineCount();
+        });
+
+        // Send message
+        document.getElementById('sendBtn').onclick = sendMessage;
+        document.getElementById('messageInput').onkeypress = function(e) {
+            if (e.key === 'Enter') sendMessage();
+        };
+        document.getElementById('messageInput').oninput = function(e) {
+            document.getElementById('sendBtn').disabled = !e.target.value.trim();
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Send to Pusher
+            channel.trigger('client-message', {
+                name: userName,
+                text: text,
+                userId: userId,
+                timestamp: Date.now()
+            });
+
+            input.value = '';
+        }
+
+        function addMessage(name, text) {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            const isOwn = name === userName;
+            div.className = `message ${isOwn ? 'own' : 'other'}`;
+            div.innerHTML = `<strong>${escapeHtml(name)}:</strong> ${escapeHtml(text)}`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function updateOnlineCount() {
+            document.getElementById('online').textContent = `👥 ${onlineUsers.size + 1} online`;
+        }
+
+        // Join channel
+        channel.bind('pusher:subscription_succeeded', function() {
+            // Announce join
+            channel.trigger('client-user-join', { userId: userId, name: userName });
+            
+            // Cleanup after 30s
+            setTimeout(() => {
+                channel.trigger('client-user-leave', { userId: userId });
+            }, 30000);
+            
+            updateOnlineCount();
+            document.getElementById('messageInput').focus();
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
 </body>
 </html>
