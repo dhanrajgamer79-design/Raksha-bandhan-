@@ -1,127 +1,232 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>🔥 Live Chat - No Signup!</title>
+    <title>🤖 AI Chat + Live Chat</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:system-ui,-apple-system;background:linear-gradient(135deg,#667eea,#764ba2);height:100vh;display:flex;justify-content:center;align-items:center;}
-        .chat{width:90vw;max-width:500px;height:90vh;background:white;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.2);}
-        .header{background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;padding:25px;text-align:center;}
-        #messages{flex:1;padding:25px 20px;overflow-y:auto;background:#f8f9fa;}
-        .message{margin-bottom:15px;padding:12px 16px;border-radius:20px;max-width:85%;word-wrap:break-word;}
-        .own{background:linear-gradient(135deg,#667eea,#764ba2);color:white;margin-left:auto;text-align:right;}
-        .other{background:white;border:1px solid #e9ecef;}
-        .input-area{padding:25px 20px;background:white;border-top:1px solid #e9ecef;}
-        .input-row{display:flex;gap:12px;}
-        #messageInput{flex:1;padding:15px 20px;border:2px solid #e9ecef;border-radius:25px;font-size:16px;outline:none;}
-        #messageInput:focus{border-color:#ff6b6b;}
-        #sendBtn{padding:15px 25px;background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;border:none;border-radius:25px;cursor:pointer;font-weight:600;}
-        #sendBtn:hover{transform:scale(1.05);}
-        #sendBtn:disabled{opacity:0.5;cursor:not-allowed;}
-        #online{padding:8px 15px;background:rgba(255,255,255,0.2);border-radius:20px;margin-top:10px;font-size:14px;}
-        @keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-        .message{animation:slideIn 0.3s;}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);height:100vh;overflow:hidden;}
+        .chat{width:95vw;max-width:900px;height:95vh;margin:auto;background:white;border-radius:20px;box-shadow:0 25px 50px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden;margin-top:20px;}
+        .header{background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;padding:20px;text-align:center;position:relative;}
+        .tabs{display:flex;background:rgba(255,255,255,0.2);border-radius:25px;padding:4px;margin-top:10px;max-width:300px;margin:10px auto;}
+        .tab{padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:600;transition:all 0.3s;font-size:14px;}
+        .tab.active{background:white;color:#333;}
+        .tab.ai{color:#ff6b6b;}
+        .tab.live{color:#4ecdc4;}
+        #messages{flex:1;padding:25px 20px;overflow-y:auto;background:#fafbfc;}
+        .message{margin-bottom:16px;animation:fadeIn 0.4s;}
+        .ai .message-content{background:linear-gradient(135deg,#a8edea,#fed6e3);border:1px solid #ffeaa7;}
+        .user .message-content{background:linear-gradient(135deg,#667eea,#764ba2);color:white;}
+        .live .message-content{background:#e8f5e8;border:1px solid #c3e6c3;}
+        .message-content{max-width:80%;padding:15px 20px;border-radius:25px;display:inline-block;word-wrap:break-word;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+        .message-time{font-size:12px;opacity:0.7;margin-top:8px;text-align:right;}
+        .input-area{padding:25px 20px;background:white;border-top:1px solid #e4e6ea;}
+        .input-row{display:flex;gap:12px;align-items:end;}
+        #messageInput{flex:1;padding:16px 20px;border:2px solid #e4e6ea;border-radius:30px;font-size:16px;outline:none;transition:all 0.3s;}
+        #messageInput:focus{border-color:#ff6b6b;box-shadow:0 0 0 3px rgba(255,107,107,0.1);}
+        #sendBtn{padding:16px 30px;background:linear-gradient(135deg,#ff6b6b,#feca57);color:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:16px;transition:all 0.3s;box-shadow:0 4px 15px rgba(255,107,107,0.4);}
+        #sendBtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,107,107,0.5);}
+        #sendBtn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+        .typing{display:flex;align-items:center;gap:8px;font-style:italic;color:#666;margin:10px 0;}
+        .typing-dots{animation:typing 1.4s infinite;}
+        @keyframes typing{0%,60%,100%{transform:scale(1);}30%{transform:scale(1.2);}}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+        #onlineCount{padding:8px 16px;background:rgba(255,255,255,0.3);border-radius:20px;font-size:14px;margin:5px auto;display:inline-block;}
     </style>
 </head>
 <body>
     <div class="chat">
         <div class="header">
-            <h1>💬 Live Chat</h1>
-            <div id="online">👥 Loading...</div>
+            <h1>🤖 AI ChatBot + Live Chat</h1>
+            <div class="tabs">
+                <div class="tab ai active" onclick="switchTab('ai')">🤖 AI Chat</div>
+                <div class="tab live" onclick="switchTab('live')">💬 Live Chat</div>
+            </div>
+            <div id="onlineCount">👥 Loading...</div>
         </div>
+        
         <div id="messages"></div>
+        
         <div class="input-area">
             <div class="input-row">
-                <input id="messageInput" placeholder="Type message... (No signup!)" maxlength="200">
+                <input id="messageInput" placeholder="Type your message..." maxlength="500">
                 <button id="sendBtn" disabled>Send</button>
             </div>
         </div>
     </div>
 
-    <!-- FREE PUSHER (No signup needed for public channels) -->
-    <script src="https://js.pusher.com/8.2/pusher.min.js"></script>
-    
-    <script>
-        // FREE PUBLIC CHANNEL (No API keys needed!)
-        Pusher.logToConsole = false;
-        const pusher = new Pusher('c00b5d1abc8b2b8f8a8b', {
-            cluster: 'mt1'
-        });
-        
-        const channel = pusher.subscribe('public-chat');
+    <script type="module">
+        // 🔥 YOUR FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSy...", // REPLACE WITH YOURS
+            authDomain: "your-project.firebaseapp.com",
+            projectId: "your-project",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // State
+        let currentTab = 'ai';
+        let isTyping = false;
+        let conversationHistory = [];
         const userId = 'user_' + Math.random().toString(36).substr(2, 9);
-        const userName = ['Alex', 'Sara', 'Mike', 'Emma', 'John', 'Lisa'][Math.floor(Math.random()*6)];
+        const userName = ['Alex', 'Sarah', 'Mike', 'Emma', 'Chris'][Math.floor(Math.random()*5)];
 
-        let onlineUsers = new Set();
+        // AI Responses
+        const aiResponses = {
+            'hello': ['Hi there! 👋 How can I help you?', 'Hello! What\'s on your mind? 😊', 'Hey! Nice to meet you!'],
+            'how are you': ['I\'m doing great, thanks for asking! 🤖', 'Fantastic! How about you?', 'All systems go! 🚀'],
+            'what can you do': ['I can chat, answer questions, and keep you company! 😄', 'Anything you need! Ask me anything! ✨'],
+            'bye': ['Bye! Come back soon! 👋', 'See you later! 😊', 'Take care! 🙌'],
+            'default': ['That\'s interesting! Tell me more...', 'Cool! What else?', 'I see! 😊']
+        };
 
-        // Listen for messages
-        channel.bind('message', function(data) {
-            addMessage(data.name, data.text);
-        });
+        // DOM Elements
+        const messagesEl = document.getElementById('messages');
+        const inputEl = document.getElementById('messageInput');
+        const sendBtnEl = document.getElementById('sendBtn');
+        const onlineCountEl = document.getElementById('onlineCount');
 
-        // Listen for online status
-        channel.bind('user-join', function(data) {
-            onlineUsers.add(data.userId);
-            updateOnlineCount();
-        });
+        // Switch tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelector('.tab.ai').className = `tab ai ${tab === 'ai' ? 'active' : ''}`;
+            document.querySelector('.tab.live').className = `tab live ${tab === 'live' ? 'active' : ''}`;
+            clearMessages();
+        }
 
-        channel.bind('user-leave', function(data) {
-            onlineUsers.delete(data.userId);
-            updateOnlineCount();
-        });
+        // Clear messages for new tab
+        function clearMessages() {
+            messagesEl.innerHTML = '';
+        }
+
+        // Add message
+        function addMessage(text, type = 'user', name = userName) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `
+                <div class="message-content">
+                    <strong>${name}:</strong> ${escapeHtml(text)}
+                    <div class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}</div>
+                </div>
+            `;
+            messagesEl.appendChild(div);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        // AI Response
+        async function getAIResponse(userMessage) {
+            if (isTyping) return;
+            
+            isTyping = true;
+            addTypingIndicator();
+            
+            // Simulate typing delay
+            await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
+            
+            // Remove typing indicator
+            document.querySelector('.typing')?.remove();
+            isTyping = false;
+
+            // Find response
+            const lowerMsg = userMessage.toLowerCase();
+            let response = aiResponses.default[0];
+            
+            for (let key in aiResponses) {
+                if (lowerMsg.includes(key)) {
+                    response = aiResponses[key][Math.floor(Math.random() * aiResponses[key].length)];
+                    break;
+                }
+            }
+
+            addMessage(response, 'ai', '🤖 AI Bot');
+        }
+
+        // Typing indicator
+        function addTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'typing';
+            div.innerHTML = '<span>🤖 AI is typing</span><span class="typing-dots">•••</span>';
+            messagesEl.appendChild(div);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
 
         // Send message
-        document.getElementById('sendBtn').onclick = sendMessage;
-        document.getElementById('messageInput').onkeypress = function(e) {
-            if (e.key === 'Enter') sendMessage();
-        };
-        document.getElementById('messageInput').oninput = function(e) {
-            document.getElementById('sendBtn').disabled = !e.target.value.trim();
-        };
-
-        function sendMessage() {
-            const input = document.getElementById('messageInput');
-            const text = input.value.trim();
+        async function sendMessage() {
+            const text = inputEl.value.trim();
             if (!text) return;
 
-            // Send to Pusher
-            channel.trigger('client-message', {
-                name: userName,
-                text: text,
-                userId: userId,
-                timestamp: Date.now()
+            if (currentTab === 'ai') {
+                // AI Chat
+                addMessage(text, 'user');
+                conversationHistory.push({ role: 'user', content: text });
+                inputEl.value = '';
+                getAIResponse(text);
+            } else {
+                // Live Chat - Firebase
+                try {
+                    await addDoc(collection(db, 'live_messages'), {
+                        name: userName,
+                        text,
+                        uid: userId,
+                        type: 'live',
+                        createdAt: serverTimestamp()
+                    });
+                    inputEl.value = '';
+                } catch (e) {
+                    console.error('Live chat failed:', e);
+                }
+            }
+        }
+
+        // Live chat listener
+        function startLiveChat() {
+            const q = query(collection(db, 'live_messages'), orderBy('createdAt', 'asc'));
+            onSnapshot(q, (snapshot) => {
+                if (currentTab !== 'live') return;
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    if (!data.type || data.type === 'live') {
+                        addMessage(data.text, 'live', data.name);
+                    }
+                });
             });
-
-            input.value = '';
         }
 
-        function addMessage(name, text) {
-            const messages = document.getElementById('messages');
-            const div = document.createElement('div');
-            const isOwn = name === userName;
-            div.className = `message ${isOwn ? 'own' : 'other'}`;
-            div.innerHTML = `<strong>${escapeHtml(name)}:</strong> ${escapeHtml(text)}`;
-            messages.appendChild(div);
-            messages.scrollTop = messages.scrollHeight;
-        }
-
-        function updateOnlineCount() {
-            document.getElementById('online').textContent = `👥 ${onlineUsers.size + 1} online`;
-        }
-
-        // Join channel
-        channel.bind('pusher:subscription_succeeded', function() {
-            // Announce join
-            channel.trigger('client-user-join', { userId: userId, name: userName });
+        // Online users
+        function trackOnline() {
+            const onlineRef = db.collection('online').doc(userId);
+            onlineRef.set({ uid: userId, name: userName, time: serverTimestamp() });
             
-            // Cleanup after 30s
             setTimeout(() => {
-                channel.trigger('client-user-leave', { userId: userId });
+                onlineRef.delete();
             }, 30000);
-            
-            updateOnlineCount();
-            document.getElementById('messageInput').focus();
-        });
+        }
+
+        function listenOnline() {
+            onSnapshot(collection(db, 'online'), (snapshot) => {
+                onlineCountEl.textContent = `👥 ${snapshot.size} online`;
+            });
+        }
+
+        // Event listeners
+        sendBtnEl.onclick = sendMessage;
+        inputEl.onkeypress = (e) => e.key === 'Enter' && sendMessage();
+        inputEl.oninput = (e) => sendBtnEl.disabled = !e.target.value.trim();
+
+        // Initialize
+        startLiveChat();
+        trackOnline();
+        listenOnline();
+        inputEl.focus();
 
         function escapeHtml(text) {
             const div = document.createElement('div');
